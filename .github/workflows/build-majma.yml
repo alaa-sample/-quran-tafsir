@@ -23,7 +23,7 @@ jobs:
               if "مصنف و مدقق" in text:
                   text = text.split("مصنف و مدقق", 1)[1].strip()
               print(ayah, len(text))
-              print(text[-500:])
+              print(text[2500:3500])
               out.append({"surah": 1, "ayah": ayah, "text": text})
           open("tafsir_majma_1.json", "w", encoding="utf-8").write(json.dumps(out, ensure_ascii=False, indent=2))
           PY
