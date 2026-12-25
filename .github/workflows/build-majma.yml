@@ -20,11 +20,11 @@ jobs:
               r.encoding = "windows-1256"
               text = BeautifulSoup(r.text, "html.parser").get_text("\n")
               text = re.sub(r"\n{3,}", "\n\n", text).strip()
-              if "مصنف و مدقق" in text:
-                  text = text.split("مصنف و مدقق", 1)[1].strip()
+              if "548" in text:
+                  text = text.split("548", 1)[1].strip()
+                  text = re.sub(r"^هـ\)\s*", "", text)
               print(ayah, len(text))
-              print(text.find("الطبرسي"))
-              print(text[text.rfind("الطبرسي")-100:text.rfind("الطبرسي")+200])
+              print(text[:300])
               out.append({"surah": 1, "ayah": ayah, "text": text})
           open("tafsir_majma_1.json", "w", encoding="utf-8").write(json.dumps(out, ensure_ascii=False, indent=2))
           PY
