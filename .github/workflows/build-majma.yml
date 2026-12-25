@@ -25,7 +25,7 @@ jobs:
               if starts:
                   text = text[min(starts):].strip()
               print(ayah, len(text))
-              print(text[-300])
+              print(text[-300:])
               out.append({"surah": 1, "ayah": ayah, "text": text})
           open("tafsir_majma_1.json", "w", encoding="utf-8").write(json.dumps(out, ensure_ascii=False, indent=2))
           PY
