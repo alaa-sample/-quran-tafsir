@@ -24,13 +24,22 @@ jobs:
           counts = [7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6]
           start = int("${{ inputs.from_surah }}")
           end = int("${{ inputs.to_surah }}")
+          def fetch(url):
+              for attempt in range(5):
+                  try:
+                      r = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=30)
+                      r.encoding = "windows-1256"
+                      return r.text
+                  except Exception as e:
+                      print("retry", attempt + 1, e)
+                      time.sleep(5)
+              return ""
           for surah in range(start, end + 1):
               out = []
               for ayah in range(1, counts[surah - 1] + 1):
                   url = f"https://www.altafsir.com/Tafasir.asp?tMadhNo=0&tTafsirNo=3&tSoraNo={surah}&tAyahNo={ayah}&tDisplay=yes&UserProfile=0&LanguageId=1"
-                  r = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=60)
-                  r.encoding = "windows-1256"
-                  text = BeautifulSoup(r.text, "html.parser").get_text("\n")
+                  html = fetch(url)
+                  text = BeautifulSoup(html, "html.parser").get_text("\n")
                   text = re.sub(r"\n{3,}", "\n\n", text).strip()
                   starts = [text.find(m) for m in ["القراءة:", "اللغة:", "الإعراب:", "المعنى:"]]
                   starts = [i for i in starts if i > 0]
@@ -38,11 +47,13 @@ jobs:
                       text = text[min(starts):].strip()
                   text = re.sub(r"(\n\s*\d+\s*)+$", "", text).strip()
                   out.append({"surah": surah, "ayah": ayah, "text": text})
+                  print(surah, ayah, len(text), flush=True)
                   time.sleep(0.3)
               open(f"tafsir_majma_{surah}.json", "w", encoding="utf-8").write(json.dumps(out, ensure_ascii=False, indent=2))
               print("done surah", surah, len(out))
           PY
       - name: Commit
+        if: always()
         run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
