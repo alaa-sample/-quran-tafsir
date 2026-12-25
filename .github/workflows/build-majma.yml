@@ -20,8 +20,8 @@ jobs:
               r.encoding = "windows-1256"
               text = BeautifulSoup(r.text, "html.parser").get_text("\n")
               text = re.sub(r"\n{3,}", "\n\n", text).strip()
-              if "548" in text:
-                  text = text.split("548", 1)[1].strip()
+              if "817" in text:
+                  text = text.rsplit("817", 1)[1].strip()
                   text = re.sub(r"^هـ\)\s*", "", text)
               print(ayah, len(text))
               print(text[:300])
