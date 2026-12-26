@@ -10,11 +10,16 @@ on:
         default: "5"
 permissions:
   contents: write
+concurrency:
+  group: build-majma
+  cancel-in-progress: false
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - run: pip install requests beautifulsoup4
       - name: Generate
         run: |
@@ -59,4 +64,5 @@ jobs:
           git config user.email "actions@github.com"
           git add tafsir_majma_*.json
           git commit -m "Add Majma al-Bayan" || echo "no changes"
+          git pull --rebase origin main
           git push
